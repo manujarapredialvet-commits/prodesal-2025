@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRODESAL Castro - Tu Centro de Información</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#10B981">
+    <meta name="description" content="Centro de información agrícola con clima real de Castro y noticias diarias">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Styles CORREGIDO - ahora referencia main.css -->
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <!-- Header Principal -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="header-info">
+                <h1 class="app-title">
+                    <img src="assets/div pecuaria.png" alt="PRODESAL CASTRO" class="prodesal-logo">
+                    PRODESAL de Castro
+                </h1>
+                <p class="app-subtitle">Información agrícola y ganadera de Castro, Chiloé</p>
+            </div>
+            <div class="header-actions">
+                <!-- Indicador de Estado de Conexión -->
+                <div class="connection-status online" id="connectionStatus">
+                    <i data-lucide="wifi"></i>
+                    <span>En línea</span>
+                </div>
+                
+                <!-- Botón de Actualización Manual -->
+                <button class="refresh-btn" id="refreshBtn" title="Actualizar datos">
+                    <i data-lucide="refresh-cw"></i>
+                </button>
+                
+                <!-- Configuración API Keys -->
+                <button class="settings-btn" id="settingsBtn" title="Configurar APIs">
+                    <i data-lucide="settings"></i>
+                </button>
+                
+                <!-- Notificaciones -->
+                <button class="notification-btn" id="notificationBtn">
+                    <i data-lucide="bell"></i>
+                    <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Búsqueda -->
+    <div class="search-container">
+        <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar información, noticias, productos...">
+            <button class="search-clear" id="clearSearch" style="display: none;">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="app-main">
+        <!-- Dashboard Principal -->
+        <section class="dashboard">
+            <div class="dashboard-grid">
+                
+                <!-- Clima de Castro -->
+                <div class="widget weather-widget">
+                    <div class="widget-header">
+                        <h3>
+                            <i data-lucide="cloud-sun"></i>
+                            Clima en Castro
+                        </h3>
+                        <div class="widget-actions">
+                            <button class="update-btn" id="updateWeather">
+                                <i data-lucide="refresh-cw"></i>
+                            </button>
+                            <span class="last-update" id="weatherLastUpdate">Cargando...</span>
+                        </div>
+                    </div>
+                    <div class="weather-content" id="weatherContent">
+                        <div class="loading-placeholder">
+                            <i data-lucide="loader" class="spinning"></i>
+                            <p>Obteniendo clima de Castro...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Noticias Agrícolas -->
+                <div class="widget news-widget">
+                    <div class="widget-header">
+                        <h3>
+                            <i data-lucide="newspaper"></i>
+                            Noticias Agrícolas
+                        </h3>
+                        <div class="widget-actions">
+                            <button class="update-btn" id="updateNews">
+                                <i data-lucide="refresh-cw"></i>
+                            </button>
+                            <span class="last-update" id="newsLastUpdate">Cargando...</span>
+                        </div>
+                    </div>
+                    <div class="news-content" id="newsContent">
+                        <div class="loading-placeholder">
+                            <i data-lucide="loader" class="spinning"></i>
+                            <p>Obteniendo noticias de Chile...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Productos Agrícolas -->
+                <div class="widget products-widget">
+                    <div class="widget-header">
+                        <h3>
+                            <i data-lucide="package"></i>
+                            Mis Productos
+                        </h3>
+                        <button class="add-btn" id="addProductBtn">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+                    <div class="products-content" id="productsContent">
+                        <div class="empty-state">
+                            <i data-lucide="package"></i>
+                            <p>Agrega tus productos agrícolas</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actividades -->
+                <div class="widget activities-widget">
+                    <div class="widget-header">
+                        <h3>
+                            <i data-lucide="calendar"></i>
+                            Actividades
+                        </h3>
+                        <button class="add-btn" id="addActivityBtn">
+                            <i data-lucide="plus"></i>
+                        </button>
+                    </div>
+                    <div class="activities-content" id="activitiesContent">
+                        <div class="empty-state">
+                            <i data-lucide="calendar"></i>
+                            <p>Planifica tus actividades</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información Local -->
+                <div class="widget local-info-widget">
+                    <div class="widget-header">
+                        <h3>
+                            <i data-lucide="map-pin"></i>
+                            Información de Castro
+                        </h3>
+                    </div>
+                    <div class="local-info-content">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <i data-lucide="thermometer"></i>
+                                <div>
+                                    <span class="label">Temperatura promedio</span>
+                                    <span class="value" id="avgTemp">12°C</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i data-lucide="cloud-rain"></i>
+                                <div>
+                                    <span class="label">Precipitación anual</span>
+                                    <span class="value">2,200mm</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i data-lucide="sprout"></i>
+                                <div>
+                                    <span class="label">Zona de cultivo</span>
+                                    <span class="value">Maricultura y ganadería</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i data-lucide="building"></i>
+                                <div>
+                                    <span class="label">Población</span>
+                                    <span class="value">50,000 hab</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alertas -->
+                <div class="widget alerts-widget">
+                    <div class="widget-header">
+                        <h3>
+                            <i data-lucide="alert-triangle"></i>
+                            Alertas
+                        </h3>
+                    </div>
+                    <div class="alerts-content" id="alertsContent">
+                        <div class="no-alerts">
+                            <i data-lucide="check-circle"></i>
+                            <p>No hay alertas activas</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Navegación Inferior -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-section="dashboard">
+            <i data-lucide="home"></i>
+            <span>Inicio</span>
+        </button>
+        <button class="nav-item" data-section="products">
+            <i data-lucide="package"></i>
+            <span>Productos</span>
+        </button>
+        <button class="nav-item" data-section="activities">
+            <i data-lucide="calendar"></i>
+            <span>Actividades</span>
+        </button>
+        <button class="nav-item" data-section="contact">
+            <i data-lucide="phone"></i>
+            <span>Contacto</span>
+        </button>
+    </nav>
+
+    <!-- Modal para Configuración de APIs -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configuración de APIs</h3>
+                <button class="modal-close" id="closeSettingsModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="api-config">
+                    <h4>OpenWeather API</h4>
+                    <p>Para obtener clima real de Castro, Chiloé</p>
+                    <input type="text" id="openWeatherKey" placeholder="Tu API key de OpenWeather">
+                    <small>Obtén tu key gratis en: <a href="https://openweathermap.org/api" target="_blank">openweathermap.org</a></small>
+                </div>
+                <div class="api-config">
+                    <h4>NewsAPI</h4>
+                    <p>Para obtener noticias agrícolas de Chile</p>
+                    <input type="text" id="newsApiKey" placeholder="Tu API key de NewsAPI">
+                    <small>Obtén tu key gratis en: <a href="https://newsapi.org/" target="_blank">newsapi.org</a></small>
+                </div>
+                <div class="api-status" id="apiStatus">
+                    <p>Estado: <span class="status-text">No configurado</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelSettings">Cancelar</button>
+                <button class="btn-primary" id="saveSettings">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Agregar Producto -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Producto</h3>
+                <button class="modal-close" id="closeProductModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <div class="form-group">
+                        <label>Nombre del producto</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="productCategory" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="vegetales">Vegetales</option>
+                            <option value="frutas">Frutas</option>
+                            <option value="carnes">Carnes</option>
+                            <option value="lacteos">Lácteos</option>
+                            <option value="otros">Otros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Precio</label>
+                        <input type="number" id="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea id="productDescription"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelProduct">Cancelar</button>
+                <button class="btn-primary" id="saveProduct">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Agregar Actividad -->
+    <div class="modal" id="addActivityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Actividad</h3>
+                <button class="modal-close" id="closeActivityModal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="activityForm">
+                    <div class="form-group">
+                        <label>Título de la actividad</label>
+                        <input type="text" id="activityTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="activityDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea id="activityDescription"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="activityCategory" required>
+                            <option value="">Seleccionar...</option>
+                            <option value="siembra">Siembra</option>
+                            <option value="cosecha">Cosecha</option>
+                            <option value="riego">Riego</option>
+                            <option value="fertilizacion">Fertilización</option>
+                            <option value="veterinario">Visita Veterinaria</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelActivity">Cancelar</button>
+                <button class="btn-primary" id="saveActivity">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificaciones -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <i data-lucide="check-circle"></i>
+            <span id="toastMessage"></span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="scripts/app.js"></script>
+    <script>
+        // Inicializar PWA y Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    </script>
+</body>
+</html>
